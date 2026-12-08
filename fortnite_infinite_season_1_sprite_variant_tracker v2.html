@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fortnite Infinite Season 1 — Sprite & Variant Tracker</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-indigo-500/30">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+    <!-- Header -->
+    <header class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-6 border-b border-slate-800">
+      <div>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+            Fortnite Infinite · Season 1
+          </span>
+          <span class="text-xs text-slate-400">Private Local Tracker · Saved in Browser</span>
+        </div>
+        <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white mt-1.5">
+          Spritedeck &amp; Variant Tracker
+        </h1>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btnAddSprite" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition cursor-pointer">
+          + Add Sprite
+        </button>
+        <button id="btnAutosaveFile" type="button" title="Link or download separate autosave JSON" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-emerald-950/70 hover:bg-emerald-900/70 text-emerald-300 border border-emerald-700/60 transition cursor-pointer">
+          Autosave JSON
+        </button>
+        <button id="btnExport" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+          Manual Save
+        </button>
+        <label class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition cursor-pointer">
+          Import Backup
+          <input id="inputImport" type="file" accept=".json,application/json" class="hidden" />
+        </label>
+        <button id="btnResetOpen" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium bg-rose-950/60 hover:bg-rose-900/70 text-rose-300 border border-rose-800/60 transition cursor-pointer">
+          Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- Season Switcher -->
+    <div class="mt-5 flex flex-wrap items-center gap-2">
+      <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">Season:</span>
+      <button data-season="s1" type="button" class="season-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">
+        Inf S1
+      </button>
+      <button data-season="s2" type="button" class="season-btn px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer">
+        Inf S2 (Coming Soon)
+      </button>
+    </div>
+
+    <!-- Quick "Do I have...?" Lookup Bar -->
+    <div class="mt-5 bg-slate-900/90 border border-slate-800 rounded-xl p-4">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+        <label for="quickCheckInput" class="text-sm font-bold text-indigo-300 whitespace-nowrap">
+          Do I have...?
+        </label>
+        <div class="relative flex-1">
+          <input id="quickCheckInput" type="search" placeholder="Enter a sprite name (e.g. Gold Water, Infinite Dirk, Nox)..." class="w-full px-3.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnQuickClear" type="button" class="hidden px-3 py-2 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer">
+            Clear
+          </button>
+          <button id="btnQuickHelp" type="button" aria-label="Search help" title="Search tips" class="w-9 h-9 inline-flex items-center justify-center rounded-lg text-sm font-bold bg-slate-800 hover:bg-slate-700 text-indigo-300 border border-slate-700 transition cursor-pointer">
+            ?
+          </button>
+        </div>
+      </div>
+      <div id="quickHelpPanel" class="hidden mt-3 px-4 py-3 rounded-lg bg-slate-950/80 border border-indigo-500/30 text-xs text-slate-300 space-y-1">
+        <div class="font-semibold text-indigo-300">Don't know what to search?</div>
+        <div>Type any Sprite or variant (e.g. <span class="text-white font-medium">Gold Water</span>, <span class="text-white font-medium">Ghost</span>, or <span class="text-white font-medium">Peeky Peely</span>).</div>
+        <div><span class="text-white font-medium">Shortcuts:</span> <code class="px-1 py-0.5 rounded bg-slate-800 text-cyan-300">holo</code> = Holofoil · <code class="px-1 py-0.5 rounded bg-slate-800 text-blue-300">inf</code> = Infinite · <code class="px-1 py-0.5 rounded bg-slate-800 text-fuchsia-300">oot</code> = Out of Time · <code class="px-1 py-0.5 rounded bg-slate-800 text-amber-300">m</code> / <code class="px-1 py-0.5 rounded bg-slate-800 text-amber-300">mast</code> = Mastered.</div>
+        <div>You can even put <code class="px-1 py-0.5 rounded bg-slate-800 text-slate-200">?</code> at the end of your search—like <span class="text-white font-medium">inf dirk m?</span> or <span class="text-white font-medium">holo ghost?</span></div>
+      </div>
+      <div id="quickCheckResults" class="hidden mt-3 space-y-2"></div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="flex flex-wrap gap-2 mt-5 mb-6" aria-label="Tracker Views">
+      <button data-tab="overview" type="button" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer">
+        Overview &amp; Summary
+      </button>
+      <button data-tab="checklist" type="button" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer">
+        All Sprites Checklist (35)
+      </button>
+      <button data-tab="matrix" type="button" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer">
+        Sprite Matrix
+      </button>
+      <button data-tab="upcoming" type="button" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer">
+        Secret &amp; Upcoming
+      </button>
+    </nav>
+
+    <!-- View: Overview -->
+    <section id="view-overview" class="space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-indigo-400">Spritedeck Grid (5×7)</div>
+          <div id="kpiTotal" class="text-3xl font-extrabold text-white mt-2 tabular-nums">35</div>
+          <div class="text-xs text-slate-400 mt-1">Water through Infinite Dirk</div>
+        </div>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-emerald-400">Owned</span>
+            <span id="kpiOwnedPct" class="text-xs font-bold text-emerald-300 tabular-nums">0.0%</span>
+          </div>
+          <div id="kpiOwned" class="text-3xl font-extrabold text-white mt-2 tabular-nums">0 / 35</div>
+          <div class="w-full bg-slate-800 rounded-full h-2 mt-3 overflow-hidden">
+            <div id="barOwned" class="bg-emerald-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-amber-400">Mastered</span>
+            <span id="kpiMasteredPct" class="text-xs font-bold text-amber-300 tabular-nums">0.0%</span>
+          </div>
+          <div id="kpiMastered" class="text-3xl font-extrabold text-white mt-2 tabular-nums">0 / 35</div>
+          <div class="w-full bg-slate-800 rounded-full h-2 mt-3 overflow-hidden">
+            <div id="barMastered" class="bg-amber-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden">
+        <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+          <h2 class="text-base font-bold text-white">Collection Breakdown by Segment</h2>
+          <span class="text-xs text-slate-400">Updates automatically from your checklists</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-950/60 text-xs uppercase text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="px-5 py-3 font-semibold">Segment</th>
+                <th class="px-5 py-3 font-semibold text-right">Total</th>
+                <th class="px-5 py-3 font-semibold text-right">Owned</th>
+                <th class="px-5 py-3 font-semibold text-right">Mastered</th>
+                <th class="px-5 py-3 font-semibold text-right">Owned %</th>
+                <th class="px-5 py-3 font-semibold text-right">Mastered %</th>
+              </tr>
+            </thead>
+            <tbody id="summaryTableBody" class="divide-y divide-slate-800/80"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- View: Checklist (Main 35) -->
+    <section id="view-checklist" class="hidden space-y-4">
+      <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between bg-slate-900/90 border border-slate-800 p-4 rounded-xl">
+        <div class="flex-1">
+          <input id="searchMain" type="search" placeholder="Search sprite, variant, or ability..." class="w-full px-3.5 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <select id="filterRarityMain" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+            <option value="All">All Rarities</option>
+            <option value="Rare">Rare</option>
+            <option value="Epic">Epic</option>
+            <option value="Legendary">Legendary</option>
+            <option value="Mythic">Mythic</option>
+          </select>
+          <select id="filterStatusMain" class="px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-slate-200 focus:outline-none focus:border-indigo-500">
+            <option value="All">All Statuses</option>
+            <option value="Missing">Missing (Not Owned)</option>
+            <option value="Owned">Owned</option>
+            <option value="NotMastered">Not Mastered</option>
+            <option value="Mastered">Mastered</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-950/60 text-xs uppercase text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="px-3 py-3 font-semibold text-center w-12">#</th>
+                <th class="px-3 py-3 font-semibold">Sprite</th>
+                <th class="px-3 py-3 font-semibold">Variant</th>
+                <th class="px-3 py-3 font-semibold">Category</th>
+                <th class="px-3 py-3 font-semibold text-center">Rarity</th>
+                <th class="px-3 py-3 font-semibold text-center">Owned</th>
+                <th class="px-3 py-3 font-semibold text-center">Mastered</th>
+                <th class="px-3 py-3 font-semibold">Ability &amp; Bonus</th>
+              </tr>
+            </thead>
+            <tbody id="checklistTableBody" class="divide-y divide-slate-800/80"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- View: Matrix -->
+    <section id="view-matrix" class="hidden space-y-4">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-white">Sprite × Variant Matrix</h2>
+          <p class="text-xs text-slate-400">Click any <span class="text-slate-200 font-medium">Missing</span> or <span class="text-emerald-400 font-medium">Owned</span> cell to toggle your collection directly.</p>
+        </div>
+        <span class="text-xs text-slate-400">Ordered #1 Water through #13 Dirk</span>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-950/60 text-xs uppercase text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="px-3 py-3 font-semibold text-center w-10">#</th>
+                <th class="px-3 py-3 font-semibold">Sprite</th>
+                <th class="px-3 py-3 font-semibold text-center">Rarity</th>
+                <th class="px-2 py-3 font-semibold text-center">Normal</th>
+                <th class="px-2 py-3 font-semibold text-center">Gold</th>
+                <th class="px-2 py-3 font-semibold text-center">Quack</th>
+                <th class="px-2 py-3 font-semibold text-center">Gummy</th>
+                <th class="px-2 py-3 font-semibold text-center">Galaxy</th>
+                <th class="px-2 py-3 font-semibold text-center">Gem</th>
+                <th class="px-2 py-3 font-semibold text-center">Holofoil</th>
+                <th class="px-2 py-3 font-semibold text-center">Infinite</th>
+                <th class="px-2 py-3 font-semibold text-center">Out of Time</th>
+              </tr>
+            </thead>
+            <tbody id="matrixTableBody" class="divide-y divide-slate-800/80"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- View: Secret & Upcoming -->
+    <section id="view-upcoming" class="hidden space-y-4">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-4">
+        <h2 class="text-base font-bold text-white">Hidden Live Variants &amp; Upcoming (Dec 12)</h2>
+        <p class="text-xs text-slate-400 mt-0.5">Includes Infinite Nox, Fin, and Infinite Fin (hidden in-game until found) plus Air, Seven, Aura, and Zero Point returning December 12.</p>
+      </div>
+      <div class="bg-slate-900/90 border border-slate-800 rounded-xl overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left">
+            <thead class="bg-slate-950/60 text-xs uppercase text-slate-400 border-b border-slate-800">
+              <tr>
+                <th class="px-3 py-3 font-semibold text-center w-12">#</th>
+                <th class="px-3 py-3 font-semibold">Sprite</th>
+                <th class="px-3 py-3 font-semibold">Variant</th>
+                <th class="px-3 py-3 font-semibold">Category</th>
+                <th class="px-3 py-3 font-semibold text-center">Rarity</th>
+                <th class="px-3 py-3 font-semibold text-center">Owned</th>
+                <th class="px-3 py-3 font-semibold text-center">Mastered</th>
+                <th class="px-3 py-3 font-semibold">Ability &amp; Bonus</th>
+              </tr>
+            </thead>
+            <tbody id="upcomingTableBody" class="divide-y divide-slate-800/80"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Add Sprite Modal -->
+  <div id="modalAdd" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <h3 class="text-lg font-bold text-white">Add New Sprite / Variant</h3>
+      <p class="text-xs text-slate-400 mt-1">Add newly released Sprites directly to your local tracker.</p>
+      <form id="formAddSprite" class="space-y-3 mt-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Base Sprite Name</label>
+          <input id="addSpriteName" type="text" required placeholder="e.g. Air" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Variant</label>
+            <input id="addVariantName" type="text" required placeholder="e.g. Infinite" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-300 mb-1">Rarity</label>
+            <select id="addRarity" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white">
+              <option value="Rare">Rare</option>
+              <option value="Epic">Epic</option>
+              <option value="Legendary">Legendary</option>
+              <option value="Mythic">Mythic</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Tab / Category</label>
+          <select id="addListTarget" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white">
+            <option value="main">All Sprites Checklist (Main)</option>
+            <option value="upcoming">Secret &amp; Upcoming</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1">Ability &amp; Bonus</label>
+          <input id="addAbility" type="text" placeholder="Optional description" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-sm text-white" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button id="btnAddCancel" type="button" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Cancel</button>
+          <button type="submit" class="px-4 py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 cursor-pointer">Add to Tracker</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="modalReset" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-sm w-full p-6 shadow-2xl">
+      <h3 class="text-lg font-bold text-white">Reset All Progress?</h3>
+      <p class="text-xs text-slate-400 mt-1">This clears all Owned and Mastered marks and removes custom-added Sprites from this browser.</p>
+      <div class="flex justify-end gap-2 mt-5">
+        <button id="btnResetCancel" type="button" class="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 cursor-pointer">Cancel</button>
+        <button id="btnResetConfirm" type="button" class="px-4 py-2 rounded-lg text-xs font-semibold bg-rose-600 text-white hover:bg-rose-500 cursor-pointer">Yes, Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-medium text-white shadow-xl"></div>
+
+  <script>
+    const STORAGE_KEY = 'fn_infinite_s1_sprites_autosave_v3';
+
+    const INITIAL_PROGRESS = {};
+
+    const BASE_MAIN_ITEMS = [
+      { id: 'm1', num: 1, sprite: 'Water', variant: 'Normal', category: 'Unvaulted (Live)', rarity: 'Rare', ability: 'Hydro Healing: Replenish shield while in water for you and nearby Squad (+10% Unvaulted XP).' },
+      { id: 'm2', num: 2, sprite: 'Water', variant: 'Gold', category: 'Unvaulted (Live)', rarity: 'Rare', ability: 'Hydro Healing + Gold: Bonus elimination Sprite XP.' },
+      { id: 'm3', num: 3, sprite: 'Water', variant: 'Quack', category: 'Unvaulted (Live)', rarity: 'Rare', ability: 'Hydro Healing + Quack: Shares earned Sprite XP with equipped Sprites.' },
+      { id: 'm4', num: 4, sprite: 'Water', variant: 'Gummy', category: 'Unvaulted (Live)', rarity: 'Rare', ability: 'Hydro Healing + Gummy: Bonus Sprite Dust on extraction.' },
+      { id: 'm5', num: 5, sprite: 'Water', variant: 'Galaxy', category: 'Unvaulted (Live)', rarity: 'Rare', ability: 'Hydro Healing + Galaxy: +30% ammo from containers.' },
+      { id: 'm6', num: 6, sprite: 'Water', variant: 'Gem', category: 'Unvaulted (Live)', rarity: 'Rare', ability: 'Hydro Healing + Gem: 30% less fall damage.' },
+      { id: 'm7', num: 7, sprite: 'Water', variant: 'Holofoil', category: 'Unvaulted (Live)', rarity: 'Rare', ability: 'Hydro Healing + Holofoil: Boosts squad\'s rare-variant luck.' },
+      { id: 'm8', num: 8, sprite: 'Ghost', variant: 'Normal', category: 'Unvaulted (Live)', rarity: 'Epic', ability: 'Ghost Reload: Grants cloak for a duration upon reloading (+10% Unvaulted XP).' },
+      { id: 'm9', num: 9, sprite: 'Ghost', variant: 'Gold', category: 'Unvaulted (Live)', rarity: 'Epic', ability: 'Ghost Reload + Gold: Bonus elimination Sprite XP.' },
+      { id: 'm10', num: 10, sprite: 'Ghost', variant: 'Gummy', category: 'Unvaulted (Live)', rarity: 'Epic', ability: 'Ghost Reload + Gummy: Bonus Sprite Dust on extraction.' },
+      { id: 'm11', num: 11, sprite: 'Ghost', variant: 'Galaxy', category: 'Unvaulted (Live)', rarity: 'Epic', ability: 'Ghost Reload + Galaxy: +30% ammo from containers.' },
+      { id: 'm12', num: 12, sprite: 'Ghost', variant: 'Holofoil', category: 'Unvaulted (Live)', rarity: 'Epic', ability: 'Ghost Reload + Holofoil: Boosts squad\'s rare-variant luck.' },
+      { id: 'm13', num: 13, sprite: 'Peeky Peely', variant: 'Normal', category: 'Unvaulted (Live)', rarity: 'Legendary', ability: 'Come At Me: Pings nearby players with rare Sprites, but marks you on the map (+10% Unvaulted XP).' },
+      { id: 'm14', num: 14, sprite: 'Peeky Peely', variant: 'Gold', category: 'Unvaulted (Live)', rarity: 'Legendary', ability: 'Come At Me + Gold: Bonus elimination Sprite XP.' },
+      { id: 'm15', num: 15, sprite: 'Peeky Peely', variant: 'Gummy', category: 'Unvaulted (Live)', rarity: 'Legendary', ability: 'Come At Me + Gummy: Bonus Sprite Dust on extraction.' },
+      { id: 'm16', num: 16, sprite: 'Peeky Peely', variant: 'Galaxy', category: 'Unvaulted (Live)', rarity: 'Legendary', ability: 'Come At Me + Galaxy: +30% ammo from containers.' },
+      { id: 'm17', num: 17, sprite: 'Peeky Peely', variant: 'Holofoil', category: 'Unvaulted (Live)', rarity: 'Legendary', ability: 'Come At Me + Holofoil: Boosts squad\'s rare-variant luck.' },
+      { id: 'm18', num: 18, sprite: 'Nox', variant: 'Normal', category: 'New (Season 1)', rarity: 'Legendary', ability: 'Nox Haste: All cooldown and recharge times are reduced (scales with Level Up).' },
+      { id: 'm19', num: 19, sprite: 'Nox (Out of Time)', variant: 'Out of Time', category: 'Special Event', rarity: 'Legendary', ability: 'Special Event form: Base Nox Haste ability + Infinite POI passive Sprite Dust.' },
+      { id: 'm20', num: 20, sprite: 'Specks', variant: 'Normal', category: 'New (Season 1)', rarity: 'Rare', ability: 'Shared Wisdom: Sprites in your inventory gain a percentage of the Sprite XP you earn.' },
+      { id: 'm21', num: 21, sprite: 'Specks', variant: 'Infinite', category: 'New (Season 1)', rarity: 'Rare', ability: 'Shared Wisdom + Infinite: Passively gain Sprite Dust every few seconds in Infinite POIs.' },
+      { id: 'm22', num: 22, sprite: 'Stitchup', variant: 'Normal', category: 'New (Season 1)', rarity: 'Rare', ability: 'First Aid: All healing consumables heal for more (bonus scales with Level Up).' },
+      { id: 'm23', num: 23, sprite: 'Stitchup', variant: 'Infinite', category: 'New (Season 1)', rarity: 'Rare', ability: 'First Aid + Infinite: Passively gain Sprite Dust every few seconds in Infinite POIs.' },
+      { id: 'm24', num: 24, sprite: 'Fixem', variant: 'Normal', category: 'New (Season 1)', rarity: 'Rare', ability: 'Suped Up: Vehicles you ride have extra health and consume fuel more slowly.' },
+      { id: 'm25', num: 25, sprite: 'Fixem', variant: 'Infinite', category: 'New (Season 1)', rarity: 'Rare', ability: 'Suped Up + Infinite: Passively gain Sprite Dust every few seconds in Infinite POIs.' },
+      { id: 'm26', num: 26, sprite: 'Burdie', variant: 'Normal', category: 'New (Season 1)', rarity: 'Epic', ability: 'Shared Snacks: Nearby squadmates receive a portion of any healing consumable you use.' },
+      { id: 'm27', num: 27, sprite: 'Burdie', variant: 'Infinite', category: 'New (Season 1)', rarity: 'Epic', ability: 'Shared Snacks + Infinite: Passively gain Sprite Dust every few seconds in Infinite POIs.' },
+      { id: 'm28', num: 28, sprite: 'Maddival', variant: 'Normal', category: 'New (Season 1)', rarity: 'Epic', ability: 'Knight\'s Resolve: Spawns a Shield Bubble Jr. when your shield breaks (scales with Level Up).' },
+      { id: 'm29', num: 29, sprite: 'Maddival', variant: 'Infinite', category: 'New (Season 1)', rarity: 'Epic', ability: 'Knight\'s Resolve + Infinite: Passively gain Sprite Dust every few seconds in Infinite POIs.' },
+      { id: 'm30', num: 30, sprite: 'Durrry', variant: 'Normal', category: 'New (Season 1)', rarity: 'Epic', ability: 'Hearty Gains: Chance to find food in containers, and food grants bonus healing.' },
+      { id: 'm31', num: 31, sprite: 'Durrry', variant: 'Infinite', category: 'New (Season 1)', rarity: 'Epic', ability: 'Hearty Gains + Infinite: Passively gain Sprite Dust every few seconds in Infinite POIs.' },
+      { id: 'm32', num: 32, sprite: 'Cammo', variant: 'Normal', category: 'New (Season 1)', rarity: 'Legendary', ability: 'Full Armory: Gain ammo with each Level Up; at max level, each elimination grants ammo.' },
+      { id: 'm33', num: 33, sprite: 'Cammo', variant: 'Infinite', category: 'New (Season 1)', rarity: 'Legendary', ability: 'Full Armory + Infinite: Passively gain Sprite Dust every few seconds in Infinite POIs.' },
+      { id: 'm34', num: 34, sprite: 'Dirk', variant: 'Normal', category: 'New (Season 1)', rarity: 'Legendary', ability: 'Silent Infil: Crouch for a few seconds to become cloaked for a duration (scales with Level Up).' },
+      { id: 'm35', num: 35, sprite: 'Dirk', variant: 'Infinite', category: 'New (Season 1)', rarity: 'Legendary', ability: 'Silent Infil + Infinite: Passively gain Sprite Dust every few seconds in Infinite POIs.' }
+    ];
+
+    const BASE_UPCOMING_ITEMS = [
+      { id: 'u1', num: 1, sprite: 'Nox', variant: 'Infinite', category: 'New (Season 1)', rarity: 'Legendary', ability: 'Hidden until found: Base Nox Haste + passively gain Sprite Dust in Infinite POIs.' },
+      { id: 'u2', num: 2, sprite: 'Fin', variant: 'Normal', category: 'New (Season 1)', rarity: 'Mythic', ability: 'Hidden until found: Equip 2 Infinite items at max level; eliminate Infinites to auto-extract.' },
+      { id: 'u3', num: 3, sprite: 'Fin', variant: 'Infinite', category: 'New (Season 1)', rarity: 'Mythic', ability: 'Hidden until found: Base Fin ability + passively gain Sprite Dust in Infinite POIs.' },
+      { id: 'u4', num: 4, sprite: 'Air', variant: 'Normal', category: 'Scheduled (Dec 12)', rarity: 'Rare', ability: 'Move faster and jump higher while sprinting; no fall damage.' },
+      { id: 'u5', num: 5, sprite: 'Air', variant: 'Gold', category: 'Scheduled (Dec 12)', rarity: 'Rare', ability: 'Air Sprite ability + Gold variant bonus.' },
+      { id: 'u6', num: 6, sprite: 'Air', variant: 'Gummy', category: 'Scheduled (Dec 12)', rarity: 'Rare', ability: 'Air Sprite ability + Gummy variant bonus.' },
+      { id: 'u7', num: 7, sprite: 'Air', variant: 'Galaxy', category: 'Scheduled (Dec 12)', rarity: 'Rare', ability: 'Air Sprite ability + Galaxy variant bonus.' },
+      { id: 'u8', num: 8, sprite: 'Air', variant: 'Holofoil', category: 'Scheduled (Dec 12)', rarity: 'Rare', ability: 'Air Sprite ability + Holofoil variant bonus.' },
+      { id: 'u9', num: 9, sprite: 'Seven', variant: 'Normal', category: 'Scheduled (Dec 12)', rarity: 'Legendary', ability: 'Makes enemy footsteps visible so your entire squad can track them.' },
+      { id: 'u10', num: 10, sprite: 'Seven', variant: 'Gold', category: 'Scheduled (Dec 12)', rarity: 'Legendary', ability: 'Seven Sprite ability + Gold variant bonus.' },
+      { id: 'u11', num: 11, sprite: 'Seven', variant: 'Gummy', category: 'Scheduled (Dec 12)', rarity: 'Legendary', ability: 'Seven Sprite ability + Gummy variant bonus.' },
+      { id: 'u12', num: 12, sprite: 'Seven', variant: 'Galaxy', category: 'Scheduled (Dec 12)', rarity: 'Legendary', ability: 'Seven Sprite ability + Galaxy variant bonus.' },
+      { id: 'u13', num: 13, sprite: 'Seven', variant: 'Holofoil', category: 'Scheduled (Dec 12)', rarity: 'Legendary', ability: 'Seven Sprite ability + Holofoil variant bonus.' },
+      { id: 'u14', num: 14, sprite: 'Aura', variant: 'Normal', category: 'Scheduled (Dec 12)', rarity: 'Epic', ability: 'Gain a Shock Rock charge when you deal enough damage to enemies.' },
+      { id: 'u15', num: 15, sprite: 'Aura', variant: 'Gold', category: 'Scheduled (Dec 12)', rarity: 'Epic', ability: 'Aura Sprite ability + Gold variant bonus.' },
+      { id: 'u16', num: 16, sprite: 'Aura', variant: 'Gummy', category: 'Scheduled (Dec 12)', rarity: 'Epic', ability: 'Aura Sprite ability + Gummy variant bonus.' },
+      { id: 'u17', num: 17, sprite: 'Aura', variant: 'Galaxy', category: 'Scheduled (Dec 12)', rarity: 'Epic', ability: 'Aura Sprite ability + Galaxy variant bonus.' },
+      { id: 'u18', num: 18, sprite: 'Aura', variant: 'Gem', category: 'Scheduled (Dec 12)', rarity: 'Epic', ability: 'Aura Sprite ability + Gem variant bonus.' },
+      { id: 'u19', num: 19, sprite: 'Zero Point', variant: 'Normal', category: 'Scheduled (Dec 12)', rarity: 'Mythic', ability: 'Spawn a Shield Bubble Jr. when you use a healing item on yourself.' },
+      { id: 'u20', num: 20, sprite: 'Zero Point', variant: 'Gold', category: 'Scheduled (Dec 12)', rarity: 'Mythic', ability: 'Zero Point ability + Gold variant bonus.' },
+      { id: 'u21', num: 21, sprite: 'Zero Point', variant: 'Gummy', category: 'Scheduled (Dec 12)', rarity: 'Mythic', ability: 'Zero Point ability + Gummy variant bonus.' },
+      { id: 'u22', num: 22, sprite: 'Zero Point', variant: 'Galaxy', category: 'Scheduled (Dec 12)', rarity: 'Mythic', ability: 'Zero Point ability + Galaxy variant bonus.' },
+      { id: 'u23', num: 23, sprite: 'Zero Point', variant: 'Gem', category: 'Scheduled (Dec 12)', rarity: 'Mythic', ability: 'Zero Point ability + Gem variant bonus.' },
+      { id: 'u24', num: 24, sprite: 'Zero Point', variant: 'Holofoil', category: 'Scheduled (Dec 12)', rarity: 'Mythic', ability: 'Zero Point ability + Holofoil variant bonus.' },
+      { id: 'u25', num: 25, sprite: 'Zero Point', variant: 'Cube', category: 'Scheduled (Dec 12)', rarity: 'Mythic', ability: 'Zero Point ability + Cube variant bonus.' },
+      { id: 'u26', num: 26, sprite: 'Zero Point', variant: 'Quack', category: 'Scheduled (Dec 12)', rarity: 'Mythic', ability: 'Zero Point ability + Quack variant bonus.' }
+    ];
+
+    const MATRIX_SPRITES = [
+      { num: 1, sprite: 'Water', rarity: 'Rare' },
+      { num: 2, sprite: 'Ghost', rarity: 'Epic' },
+      { num: 3, sprite: 'Peeky Peely', rarity: 'Legendary' },
+      { num: 4, sprite: 'Nox', rarity: 'Legendary' },
+      { num: 5, sprite: 'Nox (Out of Time)', rarity: 'Legendary' },
+      { num: 6, sprite: 'Specks', rarity: 'Rare' },
+      { num: 7, sprite: 'Stitchup', rarity: 'Rare' },
+      { num: 8, sprite: 'Fixem', rarity: 'Rare' },
+      { num: 9, sprite: 'Burdie', rarity: 'Epic' },
+      { num: 10, sprite: 'Maddival', rarity: 'Epic' },
+      { num: 11, sprite: 'Durrry', rarity: 'Epic' },
+      { num: 12, sprite: 'Cammo', rarity: 'Legendary' },
+      { num: 13, sprite: 'Dirk', rarity: 'Legendary' }
+    ];
+
+    const MATRIX_VARIANTS = ['Normal', 'Gold', 'Quack', 'Gummy', 'Galaxy', 'Gem', 'Holofoil', 'Infinite', 'Out of Time'];
+
+    const SEASONS = {
+      s1: {
+        label: 'Infinite Season 1',
+        subtitle: 'Water through Infinite Dirk',
+        main: BASE_MAIN_ITEMS,
+        upcoming: BASE_UPCOMING_ITEMS,
+        matrix: MATRIX_SPRITES
+      },
+      s2: {
+        label: 'Infinite Season 2',
+        subtitle: 'Coming Soon — add sprites here when Season 2 launches',
+        main: [],
+        upcoming: [],
+        matrix: []
+      }
+    };
+
+    let state = {
+      activeSeason: 's1',
+      activeTab: 'overview',
+      progress: {}, // id -> { owned: bool, mastered: bool }
+      customBySeason: { s1: { main: [], upcoming: [] }, s2: { main: [], upcoming: [] } },
+      customMain: [],
+      customUpcoming: []
+    };
+
+    function loadState() {
+      state.progress = JSON.parse(JSON.stringify(INITIAL_PROGRESS));
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state.progress = parsed.progress || {};
+          state.customMain = Array.isArray(parsed.customMain) ? parsed.customMain : [];
+          state.customUpcoming = Array.isArray(parsed.customUpcoming) ? parsed.customUpcoming : [];
+          if (parsed.customBySeason) state.customBySeason = parsed.customBySeason;
+        }
+      } catch (e) {
+        // Fallback to preloaded state if storage is unavailable
+      }
+    }
+
+    let autosaveFileHandle = null;
+
+    function buildSavePayload() {
+      return JSON.stringify({
+        savedAt: new Date().toISOString(),
+        progress: state.progress,
+        customMain: state.customMain,
+        customUpcoming: state.customUpcoming
+      }, null, 2);
+    }
+
+    async function writeAutosaveFile() {
+      if (!autosaveFileHandle) return;
+      try {
+        const writable = await autosaveFileHandle.createWritable();
+        await writable.write(buildSavePayload());
+        await writable.close();
+      } catch (e) {
+        autosaveFileHandle = null;
+        const btn = document.getElementById('btnAutosaveFile');
+        if (btn) btn.textContent = 'Autosave JSON';
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          progress: state.progress,
+          customMain: state.customMain,
+          customUpcoming: state.customUpcoming,
+          customBySeason: state.customBySeason
+        }));
+      } catch (e) {
+        // Ignore storage errors
+      }
+      writeAutosaveFile();
+    }
+
+    function getSeasonCustom() {
+      if (!state.customBySeason[state.activeSeason]) {
+        state.customBySeason[state.activeSeason] = { main: [], upcoming: [] };
+      }
+      return state.customBySeason[state.activeSeason];
+    }
+
+    function getMainItems() {
+      const base = SEASONS[state.activeSeason].main;
+      const custom = state.activeSeason === 's1' ? [...state.customMain, ...getSeasonCustom().main] : getSeasonCustom().main;
+      return [...base, ...custom];
+    }
+
+    function getUpcomingItems() {
+      const base = SEASONS[state.activeSeason].upcoming;
+      const custom = state.activeSeason === 's1' ? [...state.customUpcoming, ...getSeasonCustom().upcoming] : getSeasonCustom().upcoming;
+      return [...base, ...custom];
+    }
+
+    function getItemProgress(id) {
+      return state.progress[id] || { owned: false, mastered: false };
+    }
+
+    function toggleOwned(id) {
+      const cur = getItemProgress(id);
+      const nextOwned = !cur.owned;
+      state.progress[id] = {
+        owned: nextOwned,
+        mastered: nextOwned ? cur.mastered : false
+      };
+      saveState();
+      renderAll();
+    }
+
+    function toggleMastered(id) {
+      const cur = getItemProgress(id);
+      const nextMastered = !cur.mastered;
+      state.progress[id] = {
+        owned: nextMastered ? true : cur.owned,
+        mastered: nextMastered
+      };
+      saveState();
+      renderAll();
+    }
+
+    function rarityBadge(rarity) {
+      const map = {
+        Mythic: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
+        Legendary: 'bg-orange-500/20 text-orange-300 border-orange-500/40',
+        Epic: 'bg-purple-500/20 text-purple-300 border-purple-500/40',
+        Rare: 'bg-sky-500/20 text-sky-300 border-sky-500/40'
+      };
+      const cls = map[rarity] || 'bg-slate-700 text-slate-300 border-slate-600';
+      return `<span class="inline-flex px-2 py-0.5 rounded-md text-xs font-semibold border ${cls}">${rarity}</span>`;
+    }
+
+    function variantBadge(variant) {
+      const map = {
+        Normal: 'bg-slate-800 text-slate-200 border-slate-600',
+        Gold: 'bg-amber-500/25 text-amber-300 border-amber-500/60',
+        Gummy: 'bg-rose-600/35 text-rose-200 border-rose-500/70',
+        Holofoil: 'bg-gradient-to-r from-cyan-500/25 via-fuchsia-500/25 to-amber-500/25 text-cyan-200 border-cyan-400/50',
+        Galaxy: 'bg-violet-500/25 text-violet-200 border-violet-400/50',
+        Gem: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/50',
+        Quack: 'bg-yellow-300/25 text-yellow-200 border-yellow-300/70',
+        Infinite: 'bg-blue-500/30 text-blue-200 border-blue-400/75',
+        'Out of Time': 'bg-fuchsia-500/25 text-fuchsia-300 border-fuchsia-400/60',
+        Cube: 'bg-purple-600/25 text-purple-200 border-purple-400/50'
+      };
+      const cls = map[variant] || 'bg-indigo-500/20 text-indigo-200 border-indigo-400/40';
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border whitespace-nowrap ${cls}">${escapeHtml(variant)}</span>`;
+    }
+
+    function categoryBadge(cat) {
+      const map = {
+        'Unvaulted (Live)': 'bg-teal-500/15 text-teal-300',
+        'New (Season 1)': 'bg-indigo-500/15 text-indigo-300',
+        'Special Event': 'bg-pink-500/15 text-pink-300',
+        'Scheduled (Dec 12)': 'bg-yellow-500/15 text-yellow-300',
+        'Custom': 'bg-slate-700 text-slate-200'
+      };
+      const cls = map[cat] || 'bg-slate-800 text-slate-300';
+      return `<span class="inline-flex px-2 py-0.5 rounded-md text-xs font-medium ${cls}">${cat}</span>`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2600);
+    }
+
+    function renderTabs() {
+      document.querySelectorAll('.season-btn').forEach(btn => {
+        const isActive = btn.dataset.season === state.activeSeason;
+        btn.className = isActive
+          ? 'season-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-indigo-500 text-white shadow-sm transition cursor-pointer'
+          : 'season-btn px-3.5 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-slate-400 hover:text-white hover:bg-slate-800 border border-slate-800 transition cursor-pointer';
+      });
+      const mainCount = getMainItems().length;
+      const clTab = document.querySelector('.tab-btn[data-tab="checklist"]');
+      if (clTab) clTab.textContent = `All Sprites Checklist (${mainCount})`;
+      document.querySelectorAll('.season-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeSeason = btn.dataset.season;
+        renderAll();
+      });
+    });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        const isActive = btn.dataset.tab === state.activeTab;
+        btn.className = isActive
+          ? 'tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white shadow-sm transition cursor-pointer'
+          : 'tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-800 transition cursor-pointer';
+      });
+      ['overview', 'checklist', 'matrix', 'upcoming'].forEach(name => {
+        const el = document.getElementById(`view-${name}`);
+        if (name === state.activeTab) el.classList.remove('hidden');
+        else el.classList.add('hidden');
+      });
+    }
+
+    function renderOverview() {
+      const main = getMainItems();
+      const upcoming = getUpcomingItems();
+      const total = main.length;
+      const owned = main.filter(i => getItemProgress(i.id).owned).length;
+      const mastered = main.filter(i => getItemProgress(i.id).mastered).length;
+      const ownedPct = total > 0 ? ((owned / total) * 100).toFixed(1) : '0.0';
+      const masteredPct = total > 0 ? ((mastered / total) * 100).toFixed(1) : '0.0';
+
+      document.getElementById('kpiTotal').textContent = total;
+      document.getElementById('kpiOwned').textContent = `${owned} / ${total}`;
+      document.getElementById('kpiMastered').textContent = `${mastered} / ${total}`;
+      document.getElementById('kpiOwnedPct').textContent = `${ownedPct}%`;
+      document.getElementById('kpiMasteredPct').textContent = `${masteredPct}%`;
+      document.getElementById('barOwned').style.width = `${ownedPct}%`;
+      document.getElementById('barMastered').style.width = `${masteredPct}%`;
+
+      const segments = [
+        { label: 'Unvaulted (Live)', items: main.filter(i => i.category === 'Unvaulted (Live)') },
+        { label: 'New (Season 1)', items: main.filter(i => i.category === 'New (Season 1)') },
+        { label: 'Special Event', items: main.filter(i => i.category === 'Special Event') },
+        ...(state.customMain.length ? [{ label: 'Custom Added (Main)', items: state.customMain }] : []),
+        { label: 'Total Spritedeck (5×7)', items: main, isTotal: true },
+        { label: 'Secret & Upcoming (Dec 12)', items: upcoming }
+      ];
+
+      const tbody = document.getElementById('summaryTableBody');
+      tbody.innerHTML = segments.map(seg => {
+        const t = seg.items.length;
+        const o = seg.items.filter(i => getItemProgress(i.id).owned).length;
+        const m = seg.items.filter(i => getItemProgress(i.id).mastered).length;
+        const op = t > 0 ? ((o / t) * 100).toFixed(1) + '%' : '0.0%';
+        const mp = t > 0 ? ((m / t) * 100).toFixed(1) + '%' : '0.0%';
+        const rowCls = seg.isTotal ? 'bg-slate-800/50 font-bold text-white' : 'text-slate-300';
+        return `
+          <tr class="${rowCls}">
+            <td class="px-5 py-3">${escapeHtml(seg.label)}</td>
+            <td class="px-5 py-3 text-right tabular-nums">${t}</td>
+            <td class="px-5 py-3 text-right tabular-nums text-emerald-400">${o}</td>
+            <td class="px-5 py-3 text-right tabular-nums text-amber-400">${m}</td>
+            <td class="px-5 py-3 text-right tabular-nums">${op}</td>
+            <td class="px-5 py-3 text-right tabular-nums">${mp}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderChecklistRows(items, tbodyId) {
+      const tbody = document.getElementById(tbodyId);
+      if (!items.length) {
+        tbody.innerHTML = `<tr><td colspan="8" class="px-4 py-8 text-center text-slate-400">No sprites match your current filter.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = items.map(item => {
+        const p = getItemProgress(item.id);
+        const ownBtn = p.owned
+          ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/30'
+          : 'bg-slate-800 text-slate-400 border-slate-700 hover:bg-slate-700';
+        const masBtn = p.mastered
+          ? 'bg-amber-500/20 text-amber-300 border-amber-500/40 hover:bg-amber-500/30'
+          : 'bg-slate-800 text-slate-400 border-slate-700 hover:bg-slate-700';
+        return `
+          <tr class="hover:bg-slate-800/40 transition">
+            <td class="px-3 py-2.5 text-center text-xs text-slate-400 tabular-nums">${item.num}</td>
+            <td class="px-3 py-2.5 font-semibold text-white">${escapeHtml(item.sprite)}</td>
+            <td class="px-3 py-2.5">${variantBadge(item.variant)}</td>
+            <td class="px-3 py-2.5">${categoryBadge(item.category)}</td>
+            <td class="px-3 py-2.5 text-center">${rarityBadge(item.rarity)}</td>
+            <td class="px-3 py-2.5 text-center">
+              <button type="button" data-action="owned" data-id="${item.id}" class="px-3 py-1 rounded-md text-xs font-semibold border transition cursor-pointer ${ownBtn}">
+                ${p.owned ? 'Yes' : 'No'}
+              </button>
+            </td>
+            <td class="px-3 py-2.5 text-center">
+              <button type="button" data-action="mastered" data-id="${item.id}" class="px-3 py-1 rounded-md text-xs font-semibold border transition cursor-pointer ${masBtn}">
+                ${p.mastered ? 'Yes' : 'No'}
+              </button>
+            </td>
+            <td class="px-3 py-2.5 text-xs text-slate-300 max-w-md">${escapeHtml(item.ability)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderMainChecklist() {
+      const q = document.getElementById('searchMain').value.trim().toLowerCase();
+      const rFilter = document.getElementById('filterRarityMain').value;
+      const sFilter = document.getElementById('filterStatusMain').value;
+
+      const filtered = getMainItems().filter(item => {
+        if (rFilter !== 'All' && item.rarity !== rFilter) return false;
+        const p = getItemProgress(item.id);
+        if (sFilter === 'Missing' && p.owned) return false;
+        if (sFilter === 'Owned' && !p.owned) return false;
+        if (sFilter === 'NotMastered' && p.mastered) return false;
+        if (sFilter === 'Mastered' && !p.mastered) return false;
+        if (q) {
+          const hay = `${item.sprite} ${item.variant} ${item.ability}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+      renderChecklistRows(filtered, 'checklistTableBody');
+    }
+
+    function renderMatrix() {
+      const main = getMainItems();
+      const tbody = document.getElementById('matrixTableBody');
+      const matrixRows = SEASONS[state.activeSeason].matrix;
+      if (!matrixRows.length) {
+        tbody.innerHTML = `<tr><td colspan="12" class="px-4 py-8 text-center text-slate-400">No Sprites added for ${escapeHtml(SEASONS[state.activeSeason].label)} yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = matrixRows.map(row => {
+        const cells = MATRIX_VARIANTS.map(v => {
+          const match = main.find(i => i.sprite === row.sprite && i.variant === v);
+          if (!match) {
+            return `<td class="px-2 py-2.5 text-center text-slate-600">—</td>`;
+          }
+          const p = getItemProgress(match.id);
+          const cls = p.owned
+            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40 hover:bg-emerald-500/30'
+            : 'bg-slate-800/80 text-slate-400 border-slate-700 hover:bg-slate-700';
+          return `
+            <td class="px-2 py-2.5 text-center">
+              <button type="button" data-action="owned" data-id="${match.id}" class="px-2.5 py-1 rounded text-xs font-semibold border transition cursor-pointer ${cls}">
+                ${p.owned ? 'Owned' : 'Missing'}
+              </button>
+            </td>
+          `;
+        }).join('');
+        return `
+          <tr class="hover:bg-slate-800/30">
+            <td class="px-3 py-2.5 text-center text-xs text-slate-400 tabular-nums">${row.num}</td>
+            <td class="px-3 py-2.5 font-semibold text-white whitespace-nowrap">${escapeHtml(row.sprite)}</td>
+            <td class="px-3 py-2.5 text-center">${rarityBadge(row.rarity)}</td>
+            ${cells}
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderUpcoming() {
+      renderChecklistRows(getUpcomingItems(), 'upcomingTableBody');
+    }
+
+    function renderQuickCheck() {
+      const input = document.getElementById('quickCheckInput');
+      const resultsEl = document.getElementById('quickCheckResults');
+      const clearBtn = document.getElementById('btnQuickClear');
+      const q = input.value.trim().toLowerCase();
+
+      if (!q) {
+        resultsEl.classList.add('hidden');
+        resultsEl.innerHTML = '';
+        clearBtn.classList.add('hidden');
+        return;
+      }
+
+      clearBtn.classList.remove('hidden');
+      resultsEl.classList.remove('hidden');
+
+      const TOKEN_ALIASES = {
+        holo: 'holofoil',
+        inf: 'infinite',
+        oot: 'out of time',
+        peely: 'peeky peely',
+        mast: 'mastered',
+        m: 'mastered'
+      };
+      const rawTokens = q.replace(/[?!.,]/g, ' ').split(/\s+/).filter(Boolean)
+        .map(t => TOKEN_ALIASES[t] || t);
+      const isMasteryQuery = rawTokens.some(t => t === 'mastered' || t === 'master');
+      const tokens = rawTokens.filter(t => t !== 'mastered' && t !== 'master');
+
+      if (!tokens.length) {
+        resultsEl.innerHTML = `<div class="px-3.5 py-2.5 rounded-lg bg-slate-950/70 border border-slate-800 text-xs text-slate-400">Type a sprite name (e.g. "holofoil ghost mastered?").</div>`;
+        return;
+      }
+
+      const allItems = [...getMainItems(), ...getUpcomingItems()];
+      const matches = allItems.filter(item => {
+        const full = `${item.variant} ${item.sprite} ${item.sprite} ${item.variant}`.toLowerCase();
+        return tokens.every(t => full.includes(t));
+      });
+
+      if (!matches.length) {
+        resultsEl.innerHTML = `<div class="px-3.5 py-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30 text-sm font-semibold text-amber-300">This sprite doesn't exist! Check spelling!</div>`;
+        return;
+      }
+
+      resultsEl.innerHTML = matches.slice(0, 8).map(item => {
+        const p = getItemProgress(item.id);
+        const displayName = item.variant === 'Normal' ? `${item.sprite} (Normal)` : `${item.variant} ${item.sprite}`;
+
+        if (isMasteryQuery) {
+          if (p.mastered) {
+            return `
+              <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-amber-500/10 border border-amber-500/30">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <span class="text-sm font-bold text-amber-300">Yes! You have this mastered.</span>
+                  <span class="text-sm font-semibold text-white">${escapeHtml(displayName)}</span>
+                  ${rarityBadge(item.rarity)}
+                </div>
+                <button type="button" data-action="mastered" data-id="${item.id}" class="px-2.5 py-1 rounded text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer">
+                  Unmark Mastered
+                </button>
+              </div>
+            `;
+          }
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="text-sm font-bold text-rose-300">No! Not mastered yet!</span>
+                <span class="text-sm font-semibold text-white">${escapeHtml(displayName)}</span>
+                ${rarityBadge(item.rarity)}
+                <span class="text-xs text-slate-400">${p.owned ? '(Owned, needs mastery)' : '(Not owned yet)'}</span>
+              </div>
+              <button type="button" data-action="mastered" data-id="${item.id}" class="px-2.5 py-1 rounded text-xs font-semibold bg-amber-600 hover:bg-amber-500 text-white cursor-pointer">
+                Mark Mastered
+              </button>
+            </div>
+          `;
+        }
+
+        if (p.owned) {
+          return `
+            <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-emerald-500/10 border border-emerald-500/30">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <span class="text-sm font-bold text-emerald-300">Yes! You have this.</span>
+                <span class="text-sm font-semibold text-white">${escapeHtml(displayName)}</span>
+                ${rarityBadge(item.rarity)}
+                ${p.mastered ? '<span class="text-xs font-semibold text-amber-300">★ Mastered</span>' : '<span class="text-xs text-slate-400">(Not mastered yet)</span>'}
+              </div>
+              <button type="button" data-action="owned" data-id="${item.id}" class="px-2.5 py-1 rounded text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 cursor-pointer">
+                Unmark
+              </button>
+            </div>
+          `;
+        }
+        return `
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-lg bg-rose-500/10 border border-rose-500/30">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span class="text-sm font-bold text-rose-300">No! You need this sprite!</span>
+              <span class="text-sm font-semibold text-white">${escapeHtml(displayName)}</span>
+              ${rarityBadge(item.rarity)}
+              <span class="text-xs text-slate-400">${escapeHtml(item.category)}</span>
+            </div>
+            <button type="button" data-action="owned" data-id="${item.id}" class="px-2.5 py-1 rounded text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white cursor-pointer">
+              Mark Owned
+            </button>
+          </div>
+        `;
+      }).join('') + (matches.length > 8 ? `<div class="text-xs text-slate-400 px-1">Showing 8 of ${matches.length} matches — type more to narrow down.</div>` : '');
+    }
+
+    function renderAll() {
+      renderTabs();
+      renderQuickCheck();
+      renderOverview();
+      renderMainChecklist();
+      renderMatrix();
+      renderUpcoming();
+    }
+
+    // Event Wiring
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeTab = btn.dataset.tab;
+        renderTabs();
+      });
+    });
+
+    document.getElementById('searchMain').addEventListener('input', renderMainChecklist);
+    document.getElementById('filterRarityMain').addEventListener('change', renderMainChecklist);
+    document.getElementById('filterStatusMain').addEventListener('change', renderMainChecklist);
+
+    document.getElementById('quickCheckInput').addEventListener('input', renderQuickCheck);
+    document.getElementById('btnQuickHelp').addEventListener('click', () => {
+      document.getElementById('quickHelpPanel').classList.toggle('hidden');
+    });
+    document.getElementById('btnQuickClear').addEventListener('click', () => {
+      document.getElementById('quickCheckInput').value = '';
+      renderQuickCheck();
+    });
+
+    ['quickCheckResults', 'checklistTableBody', 'matrixTableBody', 'upcomingTableBody'].forEach(id => {
+      document.getElementById(id).addEventListener('click', e => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const itemId = btn.dataset.id;
+        if (action === 'owned') toggleOwned(itemId);
+        if (action === 'mastered') toggleMastered(itemId);
+      });
+    });
+
+    // Add Sprite Modal
+    const modalAdd = document.getElementById('modalAdd');
+    document.getElementById('btnAddSprite').addEventListener('click', () => {
+      modalAdd.classList.remove('hidden');
+      modalAdd.classList.add('flex');
+    });
+    document.getElementById('btnAddCancel').addEventListener('click', () => {
+      modalAdd.classList.add('hidden');
+      modalAdd.classList.remove('flex');
+    });
+    document.getElementById('formAddSprite').addEventListener('submit', e => {
+      e.preventDefault();
+      const sprite = document.getElementById('addSpriteName').value.trim();
+      const variant = document.getElementById('addVariantName').value.trim();
+      const rarity = document.getElementById('addRarity').value;
+      const target = document.getElementById('addListTarget').value;
+      const ability = document.getElementById('addAbility').value.trim() || `${sprite} (${variant}) custom entry.`;
+      if (!sprite || !variant) return;
+
+      const sc = getSeasonCustom();
+      const list = target === 'main' ? sc.main : sc.upcoming;
+      const baseLen = target === 'main' ? SEASONS[state.activeSeason].main.length : SEASONS[state.activeSeason].upcoming.length;
+      list.push({
+        id: `${state.activeSeason}_c_${Date.now()}`,
+        num: baseLen + list.length + 1,
+        sprite,
+        variant,
+        category: 'Custom',
+        rarity,
+        ability
+      });
+      saveState();
+      e.target.reset();
+      modalAdd.classList.add('hidden');
+      modalAdd.classList.remove('flex');
+      renderAll();
+      showToast(`Added ${variant} ${sprite}`);
+    });
+
+    // Separate Autosave JSON & Manual Save
+    document.getElementById('btnAutosaveFile').addEventListener('click', async () => {
+      if (typeof window.showSaveFilePicker === 'function') {
+        try {
+          autosaveFileHandle = await window.showSaveFilePicker({
+            suggestedName: 'fortnite_sprites_autosave.json',
+            types: [{ description: 'JSON Files', accept: { 'application/json': ['.json'] } }]
+          });
+          await writeAutosaveFile();
+          document.getElementById('btnAutosaveFile').textContent = 'Autosave Linked ✓';
+          showToast('Autosave linked to fortnite_sprites_autosave.json');
+          return;
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+        }
+      }
+      const blob = new Blob([buildSavePayload()], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'fortnite_sprites_autosave.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Downloaded fortnite_sprites_autosave.json');
+    });
+
+    document.getElementById('btnExport').addEventListener('click', () => {
+      const blob = new Blob([buildSavePayload()], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'fortnite_sprites_manual_backup.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Manual save exported');
+    });
+
+    document.getElementById('inputImport').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          state.progress = parsed.progress || {};
+          state.customMain = Array.isArray(parsed.customMain) ? parsed.customMain : [];
+          state.customUpcoming = Array.isArray(parsed.customUpcoming) ? parsed.customUpcoming : [];
+          saveState();
+          renderAll();
+          showToast('Backup restored');
+        } catch (err) {
+          showToast('Invalid backup JSON file');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // Reset Modal
+    const modalReset = document.getElementById('modalReset');
+    document.getElementById('btnResetOpen').addEventListener('click', () => {
+      modalReset.classList.remove('hidden');
+      modalReset.classList.add('flex');
+    });
+    document.getElementById('btnResetCancel').addEventListener('click', () => {
+      modalReset.classList.add('hidden');
+      modalReset.classList.remove('flex');
+    });
+    document.getElementById('btnResetConfirm').addEventListener('click', () => {
+      state.progress = {};
+      state.customMain = [];
+      state.customUpcoming = [];
+      saveState();
+      modalReset.classList.add('hidden');
+      modalReset.classList.remove('flex');
+      renderAll();
+      showToast('Progress reset');
+    });
+
+    loadState();
+    renderAll();
+  </script>
+</body>
+</html>
